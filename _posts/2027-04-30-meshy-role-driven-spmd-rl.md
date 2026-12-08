@@ -170,22 +170,22 @@ _styles: >
     border-collapse: collapse;
     margin: 0;
     border: 0;
-    font-size: 0.86rem;
-    line-height: 1.48;
+    font-size: 0.82rem;
+    line-height: 1.45;
   }
   d-article .ms-table thead th {
     text-align: left;
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     font-weight: 700;
     color: var(--ms-ink2);
     background: var(--ms-soft);
-    padding: 0.58rem 0.72rem;
+    padding: 0.52rem 0.56rem;
     border: 0;
     border-bottom: 1px solid var(--ms-rule);
-    white-space: nowrap;
+    vertical-align: bottom;
   }
   d-article .ms-table tbody td {
-    padding: 0.65rem 0.72rem;
+    padding: 0.56rem 0.56rem;
     color: var(--ms-ink);
     border: 0;
     border-bottom: 1px solid var(--ms-hair);
@@ -248,7 +248,7 @@ Meshy's structure naturally supports fully asynchronous training while remaining
 
 Using PPO <d-cite key="ppo2017"></d-cite> as an example, a round of traditional RLHF training looks roughly like this:
 
-<div class="ms-fig l-page" id="fig-rlhf">
+<div class="ms-fig l-body" id="fig-rlhf">
   <img src="{{ 'assets/img/2027-04-30-meshy-role-driven-spmd-rl/rlhf_pipeline.svg' | relative_url }}" alt="Classic synchronous RLHF (PPO) pipeline" class="img-fluid">
   <div class="caption"><strong>Figure 1. Classic synchronous RLHF (PPO) pipeline.</strong> Prompts enter Actor Rollout to generate a complete batch of trajectories, which are evaluated in parallel by the Reference, Reward, and Critic models before Advantage Estimation and parameter updates produce updated weights for the next iteration.</div>
 </div>
@@ -353,7 +353,7 @@ COLOCATIONS = [
 
 In Meshy, no central controller explicitly orchestrates the execution order of services. Upstream and downstream relationships are implicitly expressed by data availability in TransferQueue: producers write certain columns, consumers declare the columns they need, and a sample is taken only when all of its dependency columns exist. Data itself therefore carries the signal that advances the workflow. The technical details of TransferQueue are introduced in the Data Transfer and Workflow Control section below.
 
-<div class="ms-fig l-page" id="fig-arch">
+<div class="ms-fig l-body" id="fig-arch">
   {% include figure.liquid path="assets/img/2027-04-30-meshy-role-driven-spmd-rl/architecture.png" class="img-fluid" zoomable=true %}
   <div class="caption"><strong>Figure 2. Meshy system architecture.</strong> A single declarative recipe feeds the SPMD Ignitor on every GPU. Independent services (Rollout, Inference, Training, Teacher, or custom roles) wrap their own backend engines and cooperate through TransferQueue channels (<code>Samples</code>, <code>Gate</code>, and <code>GPU token</code>) alongside lightweight HTTP and checkpoint interfaces.</div>
 </div>
@@ -384,7 +384,7 @@ Unlike Single-Controller, Meshy has no central loop that calls Rollout, Teacher,
 
 The complete data flow is as follows:
 
-<div class="ms-fig l-page" id="fig-dataflow">
+<div class="ms-fig l-body" id="fig-dataflow">
   {% include figure.liquid path="assets/img/2027-04-30-meshy-role-driven-spmd-rl/dataflow.png" class="img-fluid" zoomable=true %}
   <div class="caption"><strong>Figure 3. End-to-end Meshy data and control flow.</strong> Rollout pulls prompts according to its pacing window, requests generations from Inference over HTTP, and writes samples tagged with <code>weight_version</code> into TransferQueue's <code>samples</code> partition. Training polls for ready rows, updates weights, clears consumed samples, and writes a compact gate signal to <code>gen-gate</code> while publishing updated weights for Inference.</div>
 </div>
@@ -427,7 +427,7 @@ Meshy recipes show several combinations of the same services:
 - **JustRL <d-cite key="justrl2025"></d-cite>:** the same model and hyperparameters, with the window changing from `1` (lockstep) to `2` (bounded asynchronous overlap) and then to unlimited (fully asynchronous plus streaming mini-batches). The only difference among the three recipes is configuration fields.
 - **OPD:** introducing an entirely new role, providing the most complete validation of this architecture.
 
-<div class="ms-card l-page" id="table-recipes">
+<div class="ms-card l-body" id="table-recipes">
   <div class="ms-head">
     <div class="ms-eyebrow">Table 1 · Declarative Composition</div>
     <div class="ms-title">One Set of Services Covers Lockstep, Bounded Async, Streaming, and Multi-Role Distillation</div>
@@ -492,7 +492,7 @@ These changes do not require modifying the core logic of the inference service, 
 
 In a Single-Controller framework, adding a role usually requires a new Worker class and data-dispatch registration, computation logic in the central training loop, and another branch in shared-memory management, with every step modifying the framework core. In Meshy, the same goal takes three steps: implement the new service, maintain its configuration in the recipe, and add its outputs to downstream data requirements. All changes stay in the experiment recipe and service code.
 
-<div class="ms-card l-page" id="table-ext">
+<div class="ms-card l-body" id="table-ext">
   <div class="ms-head">
     <div class="ms-eyebrow">Table 2 · Extensibility Surface</div>
     <div class="ms-title">What It Takes to Add a New GPU Role (e.g., OPD Teacher)</div>
@@ -578,7 +578,7 @@ The service-oriented design also has costs, mainly in two areas:
 
 The broader community is exploring similar architectures from different directions. verl uses TransferQueue to separate data transfer and turns Rollout into independent replicas through server mode. slime implements inference as an HTTP service deployable on an external cluster. Relax <d-cite key="relax2026"></d-cite>, open-sourced by Xiaohongshu, deploys each RL role as a Ray Serve service and drives fully asynchronous training with a policy-lag limit.
 
-<div class="ms-card l-page" id="table-ecosystem">
+<div class="ms-card l-body" id="table-ecosystem">
   <div class="ms-head">
     <div class="ms-eyebrow">Table 3 · Design Space Across RL Frameworks</div>
     <div class="ms-title">How Recent LLM RL Frameworks Partition Control, Data Movement, and Serving</div>
